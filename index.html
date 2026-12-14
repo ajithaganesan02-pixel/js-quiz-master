@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="quiz-master-api" content="" />
+    <title>Quiz Master — Beginner JavaScript Practice Lab</title>
+    <link rel="stylesheet" href="css/styles.css?v=4" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button
+          type="button"
+          class="brand"
+          id="brandHomeBtn"
+          aria-label="Go to Quiz Master Roadmap"
+        >
+          <span class="brand-logo" aria-hidden="true">{JS}</span>
+          <span class="brand-text">
+            <strong>Quiz Master</strong>
+            <small>Beginner Developer Practice Lab</small>
+          </span>
+        </button>
+
+        <div class="topbar-stats">
+          <span
+            class="backend-pill offline"
+            id="backendStatusPill"
+            title="Python database sync status"
+          >
+            Local Mode
+          </span>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            id="learnerProfileBtn"
+            title="Switch learner profile"
+          >
+            User: <strong id="activeUsernameLabel">learner</strong>
+          </button>
+          <div class="mastery-pill" title="Overall questions mastered">
+            <span class="mastery-label" id="overallProgressText">0 / 65 Mastered</span>
+            <div class="progress-track">
+              <div class="progress-fill" id="overallProgressBar" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="streak-pill" id="streakBadge" title="Current correct answer streak">
+            Streak: <strong>0</strong>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="openSandboxBtn">
+            JS Sandbox
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetProgressBtn">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-shell">
+      <!-- VIEW 1: ROADMAP DASHBOARD -->
+      <section id="roadmapView" class="view active">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="eyebrow">13 Topics · 5 Interactive Question Modes</span>
+            <h1>Turn JavaScript Concepts into Real Coding Confidence</h1>
+          </div>
+        </div>
+
+        <div class="view-tabs" role="tablist" aria-label="Practice modes">
+          <button
+            type="button"
+            class="tab-btn active"
+            data-tab="topics"
+            role="tab"
+            aria-selected="true"
+          >
+            All 13 Topics
+          </button>
+          <button type="button" class="tab-btn" data-tab="modes" role="tab" aria-selected="false">
+            Practice by Question Type
+          </button>
+          <button type="button" class="tab-btn" data-tab="review" role="tab" aria-selected="false">
+            Review Mistakes (<span id="mistakesCountBadge">0</span>)
+          </button>
+          <button type="button" class="tab-btn" data-tab="history" role="tab" aria-selected="false">
+            Attempt History
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            data-tab="homework"
+            role="tab"
+            aria-selected="false"
+          >
+            Real-Time Homework (Read-Only)
+          </button>
+        </div>
+
+        <!-- Tab A: 13 Topics Grid -->
+        <div id="topicsTabPanel" class="tab-panel active">
+          <div id="topicsGrid" class="topics-grid"></div>
+        </div>
+
+        <!-- Tab B: Practice by Question Type -->
+        <div id="modesTabPanel" class="tab-panel">
+          <div id="modesGrid" class="modes-grid"></div>
+        </div>
+
+        <!-- Tab C: Review Mistakes -->
+        <div id="reviewTabPanel" class="tab-panel">
+          <div id="reviewContainer" class="review-box"></div>
+        </div>
+
+        <!-- Tab D: Attempt History -->
+        <div id="historyTabPanel" class="tab-panel">
+          <div id="historyContainer" class="review-box"></div>
+        </div>
+
+        <!-- Tab E: Real-Time Homework (Read-Only) -->
+        <div id="homeworkTabPanel" class="tab-panel">
+          <div id="homeworkContainer" class="homework-shell"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ACTIVE QUIZ ARENA -->
+      <section id="quizView" class="view" hidden>
+        <div class="arena-bar">
+          <div class="arena-left">
+            <button type="button" class="btn btn-ghost btn-sm" id="backToRoadmapBtn">
+              ← Roadmap
+            </button>
+            <span class="arena-topic-badge" id="arenaTopicBadge">Topic 1</span>
+            <span class="arena-type-badge" id="arenaTypeBadge">Predict the Output</span>
+          </div>
+          <div class="arena-center">
+            <span class="arena-counter" id="arenaCounter">Question 1 of 5</span>
+            <div class="arena-dots" id="arenaDots"></div>
+          </div>
+          <div class="arena-right">
+            <button type="button" class="btn btn-secondary btn-sm" id="arenaNotesBtn">
+              Concept Notes
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="arenaHintBtn">Show Hint</button>
+          </div>
+        </div>
+
+        <div id="hintBanner" class="hint-banner" hidden></div>
+
+        <!-- Question Stage rendered dynamically -->
+        <div id="questionStage" class="question-stage"></div>
+
+        <!-- Instant Validation Feedback -->
+        <div id="feedbackBanner" class="feedback-banner" hidden></div>
+      </section>
+
+      <!-- VIEW 3: TOPIC / SESSION SUMMARY -->
+      <section id="summaryView" class="view" hidden>
+        <div id="summaryCard" class="summary-card"></div>
+      </section>
+    </main>
+
+    <!-- MODAL 1: TOPIC CONCEPT CHEAT SHEET -->
+    <div
+      id="notesModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="notesModalTitle"
+      hidden
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow" id="notesModalTopicNum">Topic 1</span>
+            <h2 id="notesModalTitle">Concept Notes</h2>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="closeNotesModalBtn">
+            Close ✕
+          </button>
+        </div>
+        <div class="modal-body" id="notesModalBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="tryNotesInSandboxBtn">
+            Open Example in Sandbox
+          </button>
+          <button type="button" class="btn btn-primary" id="startTopicFromNotesBtn">
+            Start Quiz for This Topic →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 2: FREE JS SANDBOX -->
+    <div
+      id="sandboxModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sandboxModalTitle"
+      hidden
+    >
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">Live Playground</span>
+            <h2 id="sandboxModalTitle">JavaScript Scratchpad</h2>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="closeSandboxModalBtn">
+            Close ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="muted-text">
+            Experiment freely with variables, functions, if/else, and loops. Output from
+            <code>console.log()</code> appears below immediately.
+          </p>
+          <div class="editor-wrapper" id="sandboxEditorWrapper">
+            <div class="editor-toolbar">
+              <span>playground.js</span>
+              <div class="editor-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="clearSandboxBtn">
+                  Clear
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" id="runSandboxBtn">
+                  Run Code (Ctrl+Enter)
+                </button>
+              </div>
+            </div>
+            <div class="code-editor-box">
+              <pre class="line-numbers" id="sandboxLineNumbers" aria-hidden="true">1</pre>
+              <textarea
+                id="sandboxTextarea"
+                class="code-textarea"
+                spellcheck="false"
+                aria-label="JavaScript sandbox code editor"
+              >
+// Try any JavaScript code here!
+let name = "Developer";
+for (let i = 1; i <= 3; i++) {
+  console.log(name, "round", i);
+}</textarea>
+            </div>
+          </div>
+          <div class="console-box">
+            <div class="console-header">Console Output</div>
+            <pre class="console-output" id="sandboxConsoleOutput">
+Click "Run Code" to see output...</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 3: LEARNER PROFILE SWITCHER -->
+    <div
+      id="profileModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="profileModalTitle"
+      hidden
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">Python SQLite Profile</span>
+            <h2 id="profileModalTitle">Switch or Create Learner Profile</h2>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="closeProfileModalBtn">
+            Close ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="muted-text">
+            Enter a username (letters, numbers, <code>-</code> or <code>_</code>) to track your
+            progress, code drafts, and attempt history separately in the Python database.
+          </p>
+          <form id="profileSwitchForm" class="profile-form">
+            <input
+              type="text"
+              id="profileUsernameInput"
+              class="profile-input"
+              placeholder="e.g. sugan"
+              maxlength="40"
+              required
+            />
+            <button type="submit" class="btn btn-primary">Load Profile</button>
+          </form>
+          <div id="profileErrorText" class="profile-error" hidden></div>
+          <div id="existingLearnersMount" class="existing-learners"></div>
+        </div>
+      </div>
+    </div>
+
+    <script defer src="js/highlighter.js?v=4"></script>
+    <script defer src="js/sandbox.js?v=4"></script>
+    <script defer src="js/topics-part1.js?v=4"></script>
+    <script defer src="js/topics-part2.js?v=4"></script>
+    <script defer src="js/homework-data.js?v=4"></script>
+    <script defer src="js/quiz-engine.js?v=4"></script>
+    <script defer src="js/api.js?v=5"></script>
+    <script defer src="js/app.js?v=4"></script>
+  </body>
+</html>

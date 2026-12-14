@@ -1,0 +1,7 @@
+{
+  "name": "quiz-master",
+  "private": true,
+  "version": "1.0.0",
+  "type": "commonjs",
+  "description": "Beginner JavaScript Quiz Master practice lab"
+}
